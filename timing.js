@@ -216,6 +216,14 @@ byId("start").onclick = () => {
     startTiming();
   }
 };
+byId("restart").onclick = () => {
+  if (!window.confirm("清除" + labels[section] + "區的全部計時紀錄並重新開始？已選答案會保留。")) return;
+  visitStart = null;
+  state.times[section] = {};
+  save();
+  byId("review").hidden = true;
+  startTiming();
+};
 byId("backToPassage").onclick = () => byId("passages").scrollIntoView({block:"start"});
 byId("previous").onclick = () => go(currentQuestion() - 1);
 byId("next").onclick = () => currentQuestion() === 50 ? showReview() : go(currentQuestion() + 1);
