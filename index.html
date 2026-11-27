@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>多益能力診斷｜線上作答</title>
+<style>
+:root{font-family:system-ui,"PingFang TC",sans-serif;color:#25213a;background:#f4f2f9;--purple:#4b3284;--line:#e1d9ee}*{box-sizing:border-box}body{margin:0}button,input{font:inherit}button,a{touch-action:manipulation}button{cursor:pointer;background:white;color:var(--purple);border:1px solid var(--line);padding:.55rem .85rem;border-radius:.6rem}button:focus-visible,a:focus-visible{outline:3px solid #8667ce;outline-offset:2px}button[aria-pressed=true],.primary{background:var(--purple);color:white;border-color:var(--purple)}button:disabled{opacity:.45;cursor:default}header{background:#2e214b;color:white}header div,main{width:min(1080px,100% - 2rem);margin:auto}header div{padding:1.35rem 0;display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}h1{font-size:clamp(1.4rem,5vw,2.1rem);margin:0}main{padding:1rem 0 2rem}.toolbar,.controls,.pager,.actions{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem}.toolbar{justify-content:space-between}.controls{margin:.85rem 0;min-height:2.7rem}.controls audio{width:min(100%,320px);height:40px}.pager{margin:.75rem 0}.pager button{padding:.4rem .55rem}.pager [aria-current=page]{background:#e8dff8;border-color:#a993cc;font-weight:700}.actions{margin-top:.9rem;justify-content:space-between}.muted{color:#564d69;font-size:.9rem}#clock{font-variant-numeric:tabular-nums;font-weight:750;color:var(--purple)}[hidden]{display:none!important}#printSheet{display:none}.sheet-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem}table{width:100%;border-collapse:collapse;text-align:center}th,td{border:1px solid #999;padding:.18rem .35rem}#review{background:white;padding:1rem;border-radius:.75rem;margin-top:1rem}#review h2{margin-top:0}#reviewGrid{margin-top:1rem}@media(max-width:700px){.sheet-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media print{@page{size:A4;margin:12mm}body{background:white;color:black}header,main{display:none!important}#printSheet{display:block}.sheet-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5mm}table{break-inside:avoid;font-size:10pt}th,td{height:6mm}h1{font-size:18pt}}
+.exam-heading{margin:1.1rem 0}.exam-heading h2{font-size:1.25rem;margin:0}.exam-heading p{margin:.3rem 0 0}.exam-layout.with-passages{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;align-items:start}.passage,.question{background:white;border:1px solid var(--line);border-radius:.85rem;padding:clamp(.85rem,3vw,1.2rem);margin:0 0 .7rem}.passage{overflow-wrap:anywhere}.passage h3{margin:0 0 .75rem;font-size:1.15rem}.passage p{white-space:pre-wrap;font-size:1rem;line-height:1.65;margin:.8rem 0}.passage p:last-child{margin-bottom:0}.blank{font-weight:700;color:var(--purple);background:#eee6fa;border-radius:.24rem;padding:0 .2rem;white-space:nowrap}.question-heading{font-size:1rem;line-height:1.5;display:flex;align-items:baseline;gap:.7rem;margin:0 0 .85rem;font-weight:650}.question-number{min-width:1.85rem;text-align:center;background:#eee6fa;border-radius:.4rem;color:var(--purple);font-variant-numeric:tabular-nums}.choices{display:grid;gap:.43rem}.choices-letters{grid-template-columns:repeat(4,minmax(0,1fr));max-width:24rem}.option{display:flex;align-items:baseline;gap:.65rem;text-align:left;color:#25213a;min-height:2.75rem}.choices-letters .option{justify-content:center}.option:hover{border-color:var(--purple)}.option[aria-pressed=true]{color:#fff;background:var(--purple)}.letter{font-weight:750;min-width:1.1rem}.figure{display:block;width:fit-content;max-width:100%;margin:0 0 .85rem}.figure img{display:block;max-width:100%;max-height:33rem;height:auto;border-radius:.4rem}.figure-small{float:right;max-width:95px;margin:0 0 .5rem .7rem}.pager{scroll-margin-top:1rem}@media(max-width:760px){.exam-layout.with-passages{display:block}}
+#examControls{position:sticky;top:0;z-index:2;background:#f4f2f9;padding:.25rem 0}.controls{margin:.3rem 0}#times{overflow:auto;margin-top:1rem}#times h3{margin:1rem 0 .4rem}#times th,#times td{padding:.45rem;white-space:nowrap}#reviewGrid{margin-bottom:1.5rem}#questionJump{font:inherit;border:1px solid var(--line);background:white;border-radius:.6rem;padding:.4rem;color:var(--purple)}#range,#answerRows,#passages{scroll-margin-top:9rem}#backToPassage{margin-bottom:.7rem}
+</style>
+<header><div><h1>多益能力診斷</h1><button id="reviewButton">查看作答與時間表</button></div></header>
+<main>
+  <div class="toolbar">
+    <div aria-label="測驗區">
+      <button data-section="listening" aria-pressed="true">聽力</button>
+      <button data-section="reading" aria-pressed="false">閱讀</button>
+    </div>
+    <span id="progress" class="muted" aria-live="polite"></span>
+  </div>
+  <div id="examControls">
+    <div class="controls" id="listeningControls">
+      <audio id="player" controls preload="metadata" src="Diagnostic.mp3"></audio>
+    </div>
+    <div class="controls">
+      <strong id="clock"></strong>
+      <span id="questionClock" class="muted"></span>
+      <button id="start" class="primary">開始計時</button>
+    </div>
+  </div>
+  <nav class="pager" id="pager" aria-label="題目頁碼"></nav>
+  <div class="exam-heading">
+    <h2 id="range"></h2>
+    <p id="hint" class="muted"></p>
+  </div>
+  <button id="backToPassage" hidden>回到文章</button>
+  <div id="examLayout" class="exam-layout">
+    <div id="passages" lang="en" hidden></div>
+    <div id="answerRows" lang="en"></div>
+  </div>
+  <div class="actions">
+    <button id="previous">上一題</button>
+    <button id="next">下一題</button>
+  </div>
+  <section id="review" hidden>
+    <h2>我的答案表</h2>
+    <p class="muted">空白代表未作答。請對照書本答案自行批改。</p>
+    <button class="primary" id="printButton">列印答案表</button>
+    <div class="sheet-grid" id="reviewGrid"></div>
+    <h2>作答時間表</h2>
+    <p class="muted">平均以有計時的題目計算，回看會累加到原題。WPM 以閱讀文章字數除以該題組的累計停留時間，包含作答時間，只供估算。</p>
+    <button id="exportTimes">下載時間表 CSV</button>
+    <div id="times"></div>
+  </section>
+</main>
+<section id="printSheet"><h1>多益能力診斷｜我的答案表</h1><p>姓名 ____________________　日期 ____________________</p><div class="sheet-grid" id="printGrid"></div></section>
+<script src="questions.js"></script>
+<script src="passages.js"></script>
+<script>
+const pages = {
+  listening: [[8278,1,2],[8279,3,3],[8280,4,14],[8281,15,26],[8282,27,35],[8283,36,47],[8284,48,50]],
+  reading: [[8264,1,6],[8265,7,15],[8266,16,19],[8267,20,23],[8268,24,25],[8269,26,28],[8270,29,31],[8271,32,35],[8273,36,40],[8275,41,45],[8277,46,50]]
+};
+const labels = {listening:"聽力",reading:"閱讀"};
+
+const storageKey = "toeic-diagnostic-v1";
+let state = {listening:{},reading:{},times:{listening:{},reading:{}},position:{listening:1,reading:1}};
+try { state = {...state,...JSON.parse(localStorage.getItem(storageKey))}; } catch {}
+let section = state.section === "reading" ? "reading" : "listening";
+
+const byId = (id) => document.getElementById(id);
+const switchers = document.querySelectorAll("[data-section]");
+function save() { try { localStorage.setItem(storageKey,JSON.stringify(state)); } catch {} }
+
+const figures = {
+  1: ["photo-1", "第 1 題照片"],
+  2: ["photo-2", "第 2 題照片"],
+  3: ["photo-3", "第 3 題照片"],
+  33: ["beijing-bus", "Beijing Bus Schedule"],
+  48: ["clothing-sales", "Clothing Sales"]
+};
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+function figure(name, label, small = false) {
+  const link = element("a", "", small ? "figure figure-small" : "figure");
+  link.href = "figures/" + name + ".png";
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.setAttribute("aria-label", "放大 " + label);
+  const image = element("img");
+  image.src = link.href;
+  image.alt = label;
+  link.append(image);
+  return link;
+}
+function renderProgress() {
+  byId("progress").textContent = labels[section] + "已作答 " + Object.keys(state[section]).length + " / 50";
+}
+function renderQuestion(number) {
+  const isListening = section === "listening";
+  const currentSection = section;
+  const [prompt, options] = examText[section][number] || ["", ""];
+  const card = element("section", "", "question");
+  const heading = element("h3", "", "question-heading");
+  heading.append(element("span", String(number), "question-number"));
+  if (prompt) heading.append(element("span", prompt));
+  heading.id = "question-" + number;
+  card.setAttribute("aria-labelledby", heading.id);
+  card.append(heading);
+  const graphic = number >= 33 && number <= 35 ? figures[33] : number >= 48 ? figures[48] : figures[number];
+  if (isListening && graphic) card.append(figure(...graphic));
+  const choices = element("div", "", options ? "choices" : "choices choices-letters");
+  choices.setAttribute("role", "group");
+  choices.setAttribute("aria-label", "第 " + number + " 題選項");
+  const letters = isListening && number >= 4 && number <= 14 ? "ABC" : "ABCD";
+  const optionTexts = options.split("|");
+  [...letters].forEach((letter, index) => {
+    const button = element("button", "", "option");
+    button.append(element("span", letter, "letter"));
+    if (optionTexts[index]) button.append(element("span", optionTexts[index]));
+    button.setAttribute("aria-pressed", state[section][number] === letter);
+    button.onclick = () => {
+      state[currentSection][number] = letter;
+      if (number < 50) go(number + 1);
+      else {
+        save();
+        showReview();
+      }
+    };
+    choices.append(button);
+  });
+  card.append(choices);
+  return card;
+}
+function renderPassages(id, target) {
+  for (const [title, text, image] of passages[id] || []) {
+    const documentCard = element("article", "", "passage");
+    documentCard.append(element("h3", title));
+    if (image) documentCard.append(figure(image, title, true));
+    for (const paragraph of text.split("\n\n")) {
+      const p = element("p");
+      for (const piece of paragraph.split(/(—\d+—)/)) {
+        if (/^—\d+—$/.test(piece)) p.append(element("span", piece, "blank"));
+        else p.append(document.createTextNode(piece));
+      }
+      documentCard.append(p);
+    }
+    target.append(documentCard);
+  }
+}
+function fillSheet(target) {
+  const tables = [];
+  for (const key of Object.keys(pages)) {
+    for (const start of [1,26]) {
+      const table = document.createElement("table");
+      const head = table.createTHead().insertRow();
+      const heading = document.createElement("th");
+      heading.colSpan = 3;
+      heading.textContent = labels[key] + " " + start + "–" + (start+24);
+      head.append(heading);
+      const headings = table.tHead.insertRow();
+      for (const name of ["題號","作答","批改"]) {
+        const cell = document.createElement("th");
+        cell.scope = "col";
+        cell.textContent = name;
+        headings.append(cell);
+      }
+      const body = table.createTBody();
+      for (let number = start; number < start+25; number++) {
+        const row = body.insertRow();
+        for (const value of [number,state[key][number] || "",""]) row.insertCell().textContent = value;
+      }
+      tables.push(table);
+    }
+  }
+  byId(target).replaceChildren(...tables);
+}
+</script>
+<script src="timing.js"></script>
+</html>
